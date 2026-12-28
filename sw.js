@@ -1,0 +1,4 @@
+const CACHE_PREFIX="rpg-station-",VERSION=1,CACHE=CACHE_PREFIX+VERSION,FILES=["./","./index.html","./styles.css","./app.js","./manifest.json","./icon.svg","./version.json"];
+self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting()})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(CACHE_PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener("fetch",event=>{const req=event.request;if(req.method!=="GET"||new URL(req.url).origin!==location.origin)return;event.respondWith((async()=>{try{const fresh=await fetch(req);if(fresh.ok){const c=await caches.open(CACHE);c.put(req,fresh.clone())}return fresh}catch{return await caches.match(req)||Response.error()}})())});
