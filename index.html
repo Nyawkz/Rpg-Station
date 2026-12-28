@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="RPG Station — твоя история, твои правила, любая AI-модель.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>RPG Station</title>
+</head>
+<body>
+<div id="app">
+  <aside class="rail">
+    <div class="brand-mark">R<span>•</span></div>
+    <button class="rail-btn active" data-screen="story" title="История">▤</button>
+    <button class="rail-btn" data-screen="prompt" title="Промпт">⌘</button>
+    <button class="rail-btn" data-screen="tracker" title="Info Tracker">◈</button>
+    <button class="rail-btn" data-screen="models" title="Модели">◎</button>
+    <button class="rail-btn" data-screen="macros" title="Кнопки">▦</button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="settingsBtn" title="Настройки">⚙</button>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="project-heading">
+        <span class="eyebrow">YOUR ROLEPLAY WORKSPACE</span>
+        <div class="title-line"><h1 id="rpgTitle">Новая RPG</h1><button class="icon-btn tiny" id="renameRpg" title="Переименовать">✎</button></div>
+      </div>
+      <div class="top-actions">
+        <span class="save-state" id="saveState"><i></i> Сохранено</span>
+        <button class="model-chip" id="activeModelChip"><span class="status-dot"></span><span id="activeModelName">Модель не выбрана</span><span>⌄</span></button>
+        <button class="icon-btn" id="newRpgBtn" title="Новая RPG">＋</button>
+      </div>
+    </header>
+
+    <section class="screen active" id="screen-story">
+      <div class="story-layout">
+        <div class="story-main">
+          <div class="section-bar">
+            <div><span class="eyebrow">THE CHRONICLE</span><h2>История</h2></div>
+            <div class="section-actions"><button class="soft-btn" id="undoBtn" title="Отменить последнее изменение">↶</button><button class="soft-btn" id="clearHistoryBtn">Очистить</button></div>
+          </div>
+          <div class="story-paper-wrap">
+            <textarea id="storyCanvas" class="story-paper" spellcheck="false" aria-label="Единое полотно истории" placeholder="Твоя история начнётся здесь. Введи действие или реплику внизу…"></textarea>
+            <div class="story-hint">Единое полотно · редактируй события прямо в тексте</div>
+          </div>
+          <div class="composer-area">
+            <div class="event-row" id="eventRow" hidden>
+              <span class="event-mark">✦</span><input id="eventInput" placeholder="Ключевое событие, к которому нужно подвести сюжет…"><button class="icon-btn tiny" id="clearEvent" title="Очистить директиву">×</button>
+            </div>
+            <div class="composer">
+              <textarea id="userInput" rows="1" placeholder="Что происходит дальше?  ·  Enter — отправить, Shift+Enter — новая строка"></textarea>
+              <button class="send-btn" id="sendBtn" title="Отправить">↑</button>
+            </div>
+            <div class="composer-tools">
+              <button class="tool-btn" id="eventToggle">✦ Ключевое событие</button>
+              <button class="tool-btn" id="macroToggle">▦ Кнопки</button>
+              <span class="composer-note">> — твой ход</span>
+            </div>
+            <div class="quick-macros" id="quickMacros"></div>
+          </div>
+        </div>
+        <aside class="story-side">
+          <div class="side-card">
+            <div class="side-card-head"><span class="eyebrow">SESSION</span><span class="live-pill">LOCAL</span></div>
+            <div class="session-stat"><span>Фрагментов</span><b id="fragmentCount">0</b></div>
+            <div class="session-stat"><span>Символов</span><b id="charCount">0</b></div>
+            <div class="session-stat"><span>Язык</span><b id="languageLabel">Русский</b></div>
+          </div>
+          <div class="side-card tracker-mini">
+            <div class="side-card-head"><span class="eyebrow">INFO TRACKER</span><button class="text-btn" data-screen="tracker">Открыть →</button></div>
+            <div id="trackerMini"><span class="muted">Пока пусто</span></div>
+          </div>
+          <div class="side-card directive-mini">
+            <span class="eyebrow">ACTIVE EVENT</span>
+            <p id="eventPreview" class="muted">Нет активной директивы</p>
+          </div>
+          <div class="side-bottom"><span class="privacy-mark">⌂</span><span>Данные хранятся на этом устройстве</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-prompt">
+      <div class="page-head"><div><span class="eyebrow">WORLD RULES</span><h2>Главный промпт</h2><p>Постоянные правила мира и поведения ведущего. Изменения применяются к следующему запросу.</p></div><span class="counter" id="promptCounter">0 символов</span></div>
+      <textarea class="large-editor" id="mainPrompt" placeholder="Опиши мир, персонажей, правила повествования, стиль и ограничения…"></textarea>
+      <div class="page-foot"><span class="muted">Главный промпт всегда включается в контекст генерации.</span><button class="primary-btn" id="savePrompt">Сохранить промпт</button></div>
+    </section>
+
+    <section class="screen" id="screen-tracker">
+      <div class="page-head"><div><span class="eyebrow">CHARACTER DATA</span><h2>Info Tracker</h2><p>Игровые данные принадлежат тебе. Модель может предлагать изменения, но не должна незаметно переписывать лист персонажа.</p></div><button class="primary-btn" id="addTracker">＋ Добавить поле</button></div>
+      <div class="tracker-toolbar"><label>Режим обновления<select id="trackerMode"><option value="manual">Только вручную</option><option value="hybrid">Гибрид — подтверждать изменения</option><option value="auto">Автоматически</option></select></label><span class="muted">Изменения сразу попадут в следующий контекст.</span></div>
+      <div class="tracker-grid" id="trackerGrid"></div>
+      <div class="page-foot"><span class="muted">Поддерживаются характеристики, инвентарь, способности, квесты и любые пользовательские поля.</span><button class="soft-btn" id="trackerExport">Экспорт данных</button></div>
+    </section>
+
+    <section class="screen" id="screen-models">
+      <div class="page-head"><div><span class="eyebrow">PROVIDER CONNECTIONS</span><h2>AI-модели</h2><p>Подключай собственные API. RPG Station не предоставляет модели и не привязывает тебя к одному провайдеру.</p></div><button class="primary-btn" id="addModel">＋ Добавить модель</button></div>
+      <div class="model-layout">
+        <div class="model-list" id="modelList"><div class="empty-state">Модели ещё не добавлены.<br>Подключи API, чтобы начать RPG.</div></div>
+        <div class="model-form-card">
+          <div class="form-heading"><span class="eyebrow">MODEL CONFIGURATION</span><h3 id="modelFormTitle">Новая модель</h3></div>
+          <form id="modelForm">
+            <input type="hidden" id="modelId">
+            <label>Название<input id="modelName" required placeholder="Например, My uncensored model"></label>
+            <label>Формат API<select id="modelProvider"><option value="openai">OpenAI Compatible</option><option value="anthropic">Anthropic Messages</option></select></label>
+            <label>API URL<input id="modelUrl" required placeholder="https://api.example.com/v1"></label>
+            <label>Model ID<input id="modelCode" required placeholder="model-name"></label>
+            <label>API Key<input id="modelKey" type="password" autocomplete="off" placeholder="sk-…"></label>
+            <div class="form-note">Ключ хранится только в локальном хранилище браузера. Не используй общий или чужой компьютер. Некоторые API запрещают запросы из браузера (CORS).</div>
+            <div class="form-actions"><button type="button" class="soft-btn" id="deleteModel" hidden>Удалить</button><span class="spacer"></span><button type="button" class="soft-btn" id="testModel">Проверить</button><button class="primary-btn" type="submit">Сохранить</button></div>
+            <div class="form-status" id="modelStatus"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-macros">
+      <div class="page-head"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Пользовательские кнопки</h2><p>Создавай повторяемые действия и вставляй их в поле ввода одним нажатием.</p></div><button class="primary-btn" id="addMacro">＋ Добавить кнопку</button></div>
+      <div class="macro-manager" id="macroManager"></div>
+    </section>
+
+    <section class="screen" id="screen-settings">
+      <div class="page-head"><div><span class="eyebrow">PREFERENCES</span><h2>Настройки RPG</h2><p>Общие правила текущей сессии.</p></div></div>
+      <div class="settings-grid">
+        <label class="setting-card"><span><b>Язык повествования</b><small>Добавляется в каждый запрос к модели.</small></span><select id="languageSelect"><option value="Русский">Русский</option><option value="English">English</option><option value="Deutsch">Deutsch</option><option value="Українська">Українська</option><option value="Español">Español</option><option value="Français">Français</option><option value="日本語">日本語</option><option value="custom">Другой язык…</option></select></label>
+        <label class="setting-card"><span><b>Случайные конструкции</b><small>Обрабатывать {варианты} до отправки ИИ.</small></span><select id="randomMode"><option value="on">Включены</option><option value="off">Отключены</option></select></label>
+        <label class="setting-card"><span><b>Seed генератора</b><small>Одинаковый seed повторяет случайный выбор при одинаковом тексте.</small></span><input id="randomSeed" placeholder="Пусто — случайный seed"></label>
+        <label class="setting-card"><span><b>Активная модель</b><small>Модель для этой RPG.</small></span><select id="modelSelect"><option value="">Не выбрана</option></select></label>
+      </div>
+      <div class="settings-warning"><b>Важно о сохранении.</b> История, промпт, трекер, кнопки и настройки сохраняются в IndexedDB на этом устройстве. Облачной синхронизации между устройствами пока нет. API-ключи не отправляются в RPG Station — они используются браузером при прямом запросе к выбранному API.</div>
+      <div class="page-foot"><span class="muted" id="appVersion">RPG Station · v1</span><button class="soft-btn danger-text" id="deleteAll">Удалить все локальные данные</button></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="macroDialog" class="modal">
+  <form method="dialog" id="macroForm">
+    <div class="modal-head"><div><span class="eyebrow">QUICK ACTION</span><h3 id="macroDialogTitle">Новая кнопка</h3></div><button class="icon-btn" value="cancel">×</button></div>
+    <input type="hidden" id="macroId">
+    <label>Название<input id="macroName" required placeholder="Например, Осмотреться"></label>
+    <label>Текст для вставки<textarea id="macroText" rows="4" required placeholder="Я внимательно осматриваю окружение…"></textarea></label>
+    <label>Способ вставки<select id="macroInsert"><option value="replace">Заменить текущий ввод</option><option value="start">В начало</option><option value="end">В конец</option><option value="cursor">В позицию курсора</option></select></label>
+    <label class="check-line"><input id="macroAutoSend" type="checkbox"> Отправлять автоматически после нажатия</label>
+    <div class="modal-actions"><button class="soft-btn" value="cancel">Отмена</button><button class="primary-btn" id="saveMacro" value="ok">Сохранить кнопку</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="update-banner" id="updateBanner" hidden><span>Доступна новая версия RPG Station</span><button class="primary-btn" id="updateNow">Обновить</button><button class="icon-btn tiny" id="dismissUpdate">×</button></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
