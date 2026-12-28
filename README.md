@@ -9,7 +9,7 @@ A local-first AI role-playing workspace. Your story and RPG data stay in your br
 - Weighted random syntax: `{red|blue}`, `{common|rare^5}`, `{1-20}`.
 - Persistent key-event directive.
 - Custom quick-action buttons with replace / prepend / append / cursor insertion and optional auto-send.
-- Editable Info Tracker with manual, hybrid and automatic mode selector.
+- Editable Info Tracker with manual mode, confirmed AI patches (hybrid), and automatic AI patches.
 - Multiple RPG sessions with local autosave in IndexedDB.
 - Offline PWA shell and version check.
 
